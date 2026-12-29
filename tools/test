@@ -8,3 +8,5 @@ set -eo pipefail
 # also report known issues with the code. Disabling the -unreachable check
 # because it will fire false positives for some examples demonstrating panics.
 go vet -unreachable=false ./examples/...
+
+go test tools/generate.go tools/generate_test.go

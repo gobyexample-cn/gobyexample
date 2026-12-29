@@ -241,6 +241,20 @@ func parseAndRenderSegs(sourcePath string) ([]*Seg, string) {
 	return segs, filecontent
 }
 
+// examples.txt uses the English name for the source directory and an
+// optional translation after "->" for the displayed title.
+func newExample(line string) Example {
+	name, title, translated := strings.Cut(line, "->")
+	if !translated {
+		title = name
+	}
+	id := strings.ToLower(name)
+	id = strings.ReplaceAll(id, " ", "-")
+	id = strings.ReplaceAll(id, "/", "-")
+	id = strings.ReplaceAll(id, "'", "")
+	return Example{ID: dashPat.ReplaceAllString(id, "-"), Name: title}
+}
+
 func parseExamples() []*Example {
 	var exampleNames []string
 	for _, line := range readLines("examples.txt") {
@@ -253,15 +267,9 @@ func parseExamples() []*Example {
 		if verbose() {
 			fmt.Printf("Processing %s [%d/%d]\n", exampleName, i+1, len(exampleNames))
 		}
-		example := Example{Name: exampleName}
-		exampleID := strings.ToLower(exampleName)
-		exampleID = strings.Replace(exampleID, " ", "-", -1)
-		exampleID = strings.Replace(exampleID, "/", "-", -1)
-		exampleID = strings.Replace(exampleID, "'", "", -1)
-		exampleID = dashPat.ReplaceAllString(exampleID, "-")
-		example.ID = exampleID
+		example := newExample(exampleName)
 		example.Segs = make([][]*Seg, 0)
-		sourcePaths := mustGlob("examples/" + exampleID + "/*")
+		sourcePaths := mustGlob("examples/" + example.ID + "/*")
 		for _, sourcePath := range sourcePaths {
 			if !isDir(sourcePath) {
 				if strings.HasSuffix(sourcePath, ".hash") {
@@ -313,7 +321,7 @@ func renderExamples(examples []*Example) {
 	template.Must(exampleTmpl.Parse(mustReadFile("templates/footer.tmpl")))
 	template.Must(exampleTmpl.Parse(mustReadFile("templates/example.tmpl")))
 	for _, example := range examples {
-		exampleF, err := os.Create(siteDir + "/" + example.ID)
+		exampleF, err := os.Create(siteDir + "/" + example.ID + ".html")
 		check(err)
 		defer exampleF.Close()
 		check(exampleTmpl.Execute(exampleF, example))
