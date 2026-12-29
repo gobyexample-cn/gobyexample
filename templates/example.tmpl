@@ -2,26 +2,26 @@
 <html>
   <head>
     <meta charset="utf-8">
-    <title>Go by Example: {{.Name}}</title>
+    <title>Go by Example 中文版：{{.Name}}</title>
     <link rel=stylesheet href="site.css">
   </head>
   <script>
       onkeydown = (e) => {
           {{if .PrevExample}}
           if (e.key == "ArrowLeft") {
-              window.location.href = '{{.PrevExample.ID}}';
+              window.location.href = '{{.PrevExample.ID}}.html';
           }
           {{end}}
           {{if .NextExample}}
           if (e.key == "ArrowRight") {
-              window.location.href = '{{.NextExample.ID}}';
+              window.location.href = '{{.NextExample.ID}}.html';
           }
           {{end}}
       }
   </script>
   <body>
     <div class="example" id="{{.ID}}">
-      <h2><a href="./">Go by Example</a>: {{.Name}}</h2>
+      <h2><a href="./">Go by Example 中文版</a>：{{.Name}}</h2>
       {{range .Segs}}
       <table>
         {{range .}}
@@ -39,7 +39,7 @@
       {{end}}
       {{if .NextExample}}
       <p class="next">
-        Next example: <a href="{{.NextExample.ID}}">{{.NextExample.Name}}</a>.
+        下一个例子 <a href="{{.NextExample.ID}}.html">{{.NextExample.Name}}</a>
       </p>
       {{end}}
 {{ template "footer" }}
